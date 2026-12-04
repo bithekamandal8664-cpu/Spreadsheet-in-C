@@ -194,7 +194,7 @@ int main() {
         Font PFont = LoadFont("bubble.ttf");
         Animation anim = LoadGIF("Cinnamoroll.gif");
 
-        Rectangle start_button = {800, 450, 320, 100};
+        Rectangle start_button = {800, 500, 320, 100};
         Rectangle chart_button = {450, 450, 320, 100};
         Rectangle spreadsheet_button = {chart_button.x + 350, 450, 320, 100};
         Rectangle back1 = {spreadsheet_button.x + 350, 450, 320, 100};
@@ -554,10 +554,10 @@ int main() {
 
                 if(!start) {
                         DrawTexture(banner, 0, 0, WHITE);
-                        DrawTexture(anim.frames[anim.currentFrame], 655, 300, WHITE);
-                        DrawPText(title, 650, 380, 45, BABYBLUE);
+                        DrawTexture(anim.frames[anim.currentFrame], 730, 0, WHITE);
+                        DrawPText(title, 650, 420, 45, BABYBLUE);
                         DrawRectangleRec(start_button, hovering_start ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("start", 915, 485, 45, BLACK);
+                        DrawPText("start", start_button.x + 100, start_button.y + 30, 45, BLACK);
                 }
                 else if(!chart && !spreadsheet) {
                         DrawPText("choose a mode UwU", chart_button.x + 280, 350, 40, BABYBLUE);
