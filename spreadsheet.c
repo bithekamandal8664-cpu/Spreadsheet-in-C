@@ -1,4 +1,5 @@
-
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 #include <raylib.h>
 #include <string.h>
 #include <stdbool.h>
@@ -108,6 +109,67 @@ void InputText(char *buffer, int max_len)
         }
     }
 }
+typedef struct {
+    Texture2D *frames;
+    int *delays;
+    int frameCount;
+    int currentFrame;
+    float timer;
+} Animation;
+
+Animation LoadGIF(const char *filename)
+{
+    Animation anim = {0};
+
+    int fileSize = 0;
+    unsigned char *file = LoadFileData(filename, &fileSize);
+
+    if (!file) return anim;
+
+    int width, height, frameCount, channels;
+    int *delays = NULL;
+
+    unsigned char *pixels = stbi_load_gif_from_memory(
+        file, fileSize,
+        &delays,
+        &width, &height,
+        &frameCount,
+        &channels,
+        4
+    );
+
+    UnloadFileData(file);
+
+    if (!pixels) return anim;
+
+    anim.frames = malloc(sizeof(Texture2D) * frameCount);
+
+    if (!anim.frames) {
+        stbi_image_free(pixels);
+        STBI_FREE(delays);
+        return (Animation){0};
+    }
+
+    anim.delays = delays;
+    anim.frameCount = frameCount;
+
+    for (int i = 0; i < frameCount; i++) {
+        Image frame = {
+            .data = pixels + (size_t)i * width * height * 4,
+            .width = width,
+            .height = height,
+            .mipmaps = 1,
+            .format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8
+        };
+
+        anim.frames[i] = LoadTextureFromImage(frame);
+    }
+
+    stbi_image_free(pixels);
+
+    return anim;
+}
+
 
 int main() {
         char info1[num] = "";
@@ -129,7 +191,8 @@ int main() {
         InitWindow(1920, 1080, "Aronno's mini spreadsheet");
         SetTargetFPS(120);
         Texture2D banner = LoadTexture("BlueBanner_1080p.png");
-        Font PFont = LoadFont("Crayonsoft-Regular.ttf");
+        Font PFont = LoadFont("bubble.ttf");
+        Animation anim = LoadGIF("Cinnamoroll.gif");
 
         Rectangle start_button = {800, 450, 320, 100};
         Rectangle chart_button = {450, 450, 320, 100};
@@ -228,6 +291,15 @@ int main() {
 
         while(!WindowShouldClose()) {
 
+                anim.timer += GetFrameTime();
+
+                while (anim.timer >= anim.delays[anim.currentFrame] / 1000.0f) {
+                        anim.timer -= anim.delays[anim.currentFrame] / 1000.0f;
+                        anim.currentFrame++;
+                        if (anim.currentFrame >= anim.frameCount) {
+                                anim.currentFrame = 0;
+                        }
+                }
                 Vector2 mouse = GetMousePosition();
 
                 bool hovering_start = CheckCollisionPointRec(mouse, start_button);
@@ -482,18 +554,19 @@ int main() {
 
                 if(!start) {
                         DrawTexture(banner, 0, 0, WHITE);
-                        DrawPText(title, 800, 380, 45, BABYBLUE);
+                        DrawTexture(anim.frames[anim.currentFrame], 655, 300, WHITE);
+                        DrawPText(title, 650, 380, 45, BABYBLUE);
                         DrawRectangleRec(start_button, hovering_start ? SKYBLUE : LIGHTGRAY);
                         DrawPText("start", 915, 485, 45, BLACK);
                 }
                 else if(!chart && !spreadsheet) {
-                        DrawPText("choose a mode UwU", chart_button.x + 320, 350, 45, BABYBLUE);
+                        DrawPText("choose a mode UwU", chart_button.x + 280, 350, 40, BABYBLUE);
                         DrawRectangleRec(chart_button, hovering_chart ? SKYBLUE : LIGHTGRAY);
                         DrawRectangleRec(spreadsheet_button, hovering_spreadsheet ? SKYBLUE : LIGHTGRAY);
                         DrawRectangleRec(back1, go_back_start ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("chart", chart_button.x + 115, 487, 45, BLACK);
-                        DrawPText("spreadsheet", spreadsheet_button.x + 60, 487, 45, BLACK);
-                        DrawPText("Back", back1.x + 120, back1.y + 35, 45, BLACK);
+                        DrawPText("chart", chart_button.x + 115, 487, 38, BLACK);
+                        DrawPText("spreadsheet", spreadsheet_button.x + 20, 487, 38, BLACK);
+                        DrawPText("Back", back1.x + 120, back1.y + 35, 38, BLACK);
                 }
                 else if (spreadsheet) {
 
