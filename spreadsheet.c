@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <unistd.h>
 
+#define CLOUDBLUE (Color){220, 235, 250, 255}
 #define BABYBLUE (Color){35, 78, 128, 255}
 #define num 100
 #define DrawPText(text, x, y, size, color) \
@@ -62,6 +63,12 @@ void SaveConfig(const char *directory,const char *info)
     );
 
     fclose(fp);
+}
+
+void quit() {
+        chdir("exit");
+        FILE *fp = fopen("exit.exit", "r");
+        fclose(fp);
 }
 
 bool ExtractNumber(const char *input, float *result)
@@ -178,6 +185,8 @@ int main() {
         char info4[num] = "";
         char info5[num] = "";
         char cellInput[10][10][num] = {{{0}}};
+        Vector2 start_pos = {960, 650};
+        float start_radius = 20;
 
         float num1 = 0;
         float num2 = 0;
@@ -282,6 +291,7 @@ int main() {
         bool _load = false;
         bool edit = false;
         bool _back_spread = false;
+        bool exit= false;
 
         bool int1 = false;
         bool int2 = false;
@@ -311,6 +321,7 @@ int main() {
                 bool go_back = CheckCollisionPointRec(mouse, back);
                 bool go_back_start = CheckCollisionPointRec(mouse, back1);
                 bool go_back_spread = CheckCollisionPointRec(mouse, Back_spread);
+                bool hovering_exit = CheckCollisionPointCircle(mouse, start_pos, start_radius);
 
                 bool hovering_cell = false;
                 int hoveredRow = -1;
@@ -417,6 +428,12 @@ int main() {
                 if (input_triggered) {
                         if (!start && hovering_start) {
                                 start = true;
+                        }
+                        if(!start && hovering_exit) {
+                                exit = true;
+                                if(exit) {
+                                        quit();
+                                }
                         }
                         else if(start && go_back_start) {
                                 start = false;
@@ -556,8 +573,11 @@ int main() {
                         DrawTexture(banner, 0, 0, WHITE);
                         DrawTexture(anim.frames[anim.currentFrame], 730, 0, WHITE);
                         DrawPText(title, 650, 420, 45, BABYBLUE);
-                        DrawRectangleRec(start_button, hovering_start ? SKYBLUE : LIGHTGRAY);
+                        DrawRectangleRounded(start_button, 0.6f, 24, hovering_start ? SKYBLUE : LIGHTGRAY);
                         DrawPText("start", start_button.x + 100, start_button.y + 30, 45, BLACK);
+                        DrawCircleV(start_pos, start_radius, hovering_exit ? CLOUDBLUE : WHITE);
+                        DrawCircleLines(960, 650, start_radius, BLACK);
+                        DrawText("×", 954, 635, 25, BLACK);
                 }
                 else if(!chart && !spreadsheet) {
                         DrawPText("choose a mode UwU", chart_button.x + 280, 350, 40, BABYBLUE);
