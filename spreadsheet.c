@@ -188,6 +188,9 @@ int main() {
         Vector2 start_pos = {960, 650};
         float start_radius = 20;
 
+        char box_a[100] = "";
+        char box_b[100] = "";
+
         float num1 = 0;
         float num2 = 0;
         float num3 = 0;
@@ -204,9 +207,9 @@ int main() {
         Animation anim = LoadGIF("Cinnamoroll.gif");
 
         Rectangle start_button = {800, 500, 320, 100};
-        Rectangle chart_button = {450, 450, 320, 100};
-        Rectangle spreadsheet_button = {chart_button.x + 350, 450, 320, 100};
-        Rectangle back1 = {spreadsheet_button.x + 350, 450, 320, 100};
+        Rectangle chart_button = {450, 400, 320, 100};
+        Rectangle spreadsheet_button = {chart_button.x + 350, chart_button.y, 320, 100};
+        Rectangle back1 = {spreadsheet_button.x + 350, chart_button.y, 320, 100};
         Rectangle save = {250, 790, 320, 100};
         Rectangle save_data = {save.x + 350, 790, 320, 100};
         Rectangle back = {save_data.x + 350, 790, 320, 100};
@@ -218,60 +221,63 @@ int main() {
         Rectangle res4 = {1200, 1000, 240, num4};
         Rectangle res5 = {1500, 1000, 240, num5};
 
+        Rectangle box1 = {0, 150, 400, 100};
+        Rectangle box2 = {box1.x + 450, 150, 400, 100};
+
         Rectangle grid[10][10];
 
         int i = 0;
         while (i < 10) {
-                grid[0][i] = (Rectangle){100 + i * 200, 100, 200, 60};
+                grid[0][i] = (Rectangle){0 + i * 200, 300, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[1][i] = (Rectangle){100 + i * 200, grid[0][0].y + 60, 200, 60};
+                grid[1][i] = (Rectangle){0 + i * 200, grid[0][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[2][i] = (Rectangle){100 + i * 200, grid[1][0].y + 60, 200, 60};
+                grid[2][i] = (Rectangle){0 + i * 200, grid[1][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[3][i] = (Rectangle){100 + i * 200, grid[2][0].y + 60, 200, 60};
+                grid[3][i] = (Rectangle){0 + i * 200, grid[2][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[4][i] = (Rectangle){100 + i * 200, grid[3][0].y + 60, 200, 60};
+                grid[4][i] = (Rectangle){0 + i * 200, grid[3][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while(i < 10) {
-                grid[5][i] = (Rectangle){100 + i * 200, grid[4][0].y + 60, 200, 60};
+                grid[5][i] = (Rectangle){0 + i * 200, grid[4][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while(i < 10) {
-                grid[6][i] = (Rectangle){100 + i * 200, grid[5][0].y + 60, 200, 60};
+                grid[6][i] = (Rectangle){0 + i * 200, grid[5][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[7][i] = (Rectangle){100 + i * 200, grid[6][0].y + 60, 200, 60};
+                grid[7][i] = (Rectangle){0 + i * 200, grid[6][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[8][i] = (Rectangle){100 + i * 200, grid[7][0].y + 60, 200, 60};
+                grid[8][i] = (Rectangle){0 + i * 200, grid[7][0].y + 60, 200, 60};
                 i++;
         }
         i = 0;
         while (i < 10) {
-                grid[9][i] = (Rectangle){100 + i * 200, grid[8][0].y + 60, 200, 60};
+                grid[9][i] = (Rectangle){0 + i * 200, grid[8][0].y + 60, 200, 60};
                 i++;
         }
 
-        Rectangle Back_spread = {300, grid[9][0].y + 120, 320, 100};
+        Rectangle Back_spread = {750, grid[9][0].y + 120, 320, 100};
 
         int selectedRow = -1;
         int selectedCol = -1;
@@ -292,6 +298,9 @@ int main() {
         bool edit = false;
         bool _back_spread = false;
         bool exit= false;
+
+        bool eqn1 = false;
+        bool eqn2 = false;
 
         bool int1 = false;
         bool int2 = false;
@@ -322,6 +331,9 @@ int main() {
                 bool go_back_start = CheckCollisionPointRec(mouse, back1);
                 bool go_back_spread = CheckCollisionPointRec(mouse, Back_spread);
                 bool hovering_exit = CheckCollisionPointCircle(mouse, start_pos, start_radius);
+
+                bool hovering_grid1_eqn = CheckCollisionPointRec(mouse, box1);
+                bool hovering_grid2_eqn = CheckCollisionPointRec(mouse, box2);
 
                 bool hovering_cell = false;
                 int hoveredRow = -1;
@@ -438,16 +450,28 @@ int main() {
                         else if(start && go_back_start) {
                                 start = false;
                         }
-                        else if(start && hovering_chart) {
+                        else if(hovering_chart) {
                                 chart = true;
                         }
-                        else if(start && hovering_spreadsheet) {
+                        else if(hovering_spreadsheet) {
                                 spreadsheet = true;
                         }
-                        if (spreadsheet && hovering_cell) {
+                        else if (spreadsheet && hovering_cell) {
                                 edit = true;
+                                eqn1 = false;
+                                eqn2 = false;
                                 selectedRow = hoveredRow;
                                 selectedCol = hoveredCol;
+                        }
+                        else if (spreadsheet && hovering_grid1_eqn) {
+                                edit = false;
+                                eqn1 = true;
+                                eqn2 = false;
+                        }
+                        else if (spreadsheet && hovering_grid2_eqn) {
+                                edit = false;
+                                eqn1 = false;
+                                eqn2 = true;
                         }
                         else if (chart && go_back) {
                                 chart = false;
@@ -533,6 +557,12 @@ int main() {
                 if (spreadsheet && edit && selectedRow >= 0 && selectedCol >= 0) {
                         InputText(cellInput[selectedRow][selectedCol], num);
                 }
+                if (spreadsheet && eqn1) {
+                        InputText(box_a, num);
+                }
+                if (spreadsheet && eqn2) {
+                        InputText(box_b, num);
+                }
                 if (chart) {
                         if(int1) {
                                 InputText(info1, num);
@@ -580,17 +610,17 @@ int main() {
                         DrawText("×", 954, 635, 25, BLACK);
                 }
                 else if(!chart && !spreadsheet) {
-                        DrawPText("choose a mode UwU", chart_button.x + 280, 350, 40, BABYBLUE);
-                        DrawRectangleRec(chart_button, hovering_chart ? SKYBLUE : LIGHTGRAY);
-                        DrawRectangleRec(spreadsheet_button, hovering_spreadsheet ? SKYBLUE : LIGHTGRAY);
-                        DrawRectangleRec(back1, go_back_start ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("chart", chart_button.x + 115, 487, 38, BLACK);
-                        DrawPText("spreadsheet", spreadsheet_button.x + 20, 487, 38, BLACK);
-                        DrawPText("Back", back1.x + 120, back1.y + 35, 38, BLACK);
+                        DrawPText("choose a mode UwU", chart_button.x + 280, 250, 40, BABYBLUE);
+                        DrawRectangleRounded(chart_button, 0.6f, 24, hovering_chart ? SKYBLUE : LIGHTGRAY);
+                        DrawRectangleRounded(spreadsheet_button, 0.6f, 24, hovering_spreadsheet ? SKYBLUE : LIGHTGRAY);
+                        DrawRectangleRounded(back1, 0.6f, 24, go_back_start ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("chart", chart_button.x + 115, chart_button.y + 37, 38, BLACK);
+                        DrawPText("spreadsheet", spreadsheet_button.x + 20, spreadsheet_button.y + 37, 38, BLACK);
+                        DrawPText("Back", back1.x + 115, back1.y + 36, 38, BLACK);
                 }
                 else if (spreadsheet) {
 
-                        DrawPText("My Spreadsheet", 200, 50, 40, BABYBLUE);
+                        DrawPText("My Spreadsheet", 0, 50, 40, BABYBLUE);
 
                         for (int r = 0; r < 10; r++) {
                                 for (int c = 0; c < 10; c++) {
@@ -603,8 +633,18 @@ int main() {
                                         }
                                 }
                         }
-                        DrawRectangleRec(Back_spread, go_back_spread ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("Back", Back_spread.x + 120, Back_spread.y + 35, 45, BLACK);
+                        DrawRectangleRec(box1, LIGHTGRAY);
+                        DrawRectangleRec(box2, LIGHTGRAY);
+
+                        bool active1 = hovering_grid1_eqn || eqn1;
+                        bool active2 = hovering_grid2_eqn || eqn2;
+
+                        DrawRectangleLinesEx(box1, active1 ? 3.0f : 1.0f, active1 ? BLUE : GRAY);
+                        DrawRectangleLinesEx(box2, active2 ? 3.0f : 1.0f, active2 ? BLUE : GRAY);
+                        DrawText(box_a, box1.x + 10, box1.y + 25, 50, DARKBLUE);
+                        DrawText(box_b, box2.x + 10, box2.y + 25, 50, DARKBLUE);
+                        DrawRectangleRounded(Back_spread, 0.6f, 24, go_back_spread ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("Back", Back_spread.x + 105, Back_spread.y + 35, 45, BLACK);
                 }
 
                 else if (result_chart) {
@@ -669,17 +709,17 @@ int main() {
                         DrawPText(info4, input4.x + 12, input4.y + 10, 30, DARKBLUE);
                         DrawPText(info5, input5.x + 12, input5.y + 10, 30, DARKBLUE);
 
-                        DrawRectangleRec(load, _data_load_chart ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("load", load.x + 120, load.y + 35, 40, DARKBLUE);
+                        DrawRectangleRounded(load, 0.6f, 24, _data_load_chart ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("load", load.x + 115, load.y + 35, 40, BLACK);
 
-                        DrawRectangleRec(back, go_back ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("Back", back.x + 120, back.y + 35, 40, DARKBLUE);
+                        DrawRectangleRounded(back, 0.6f, 24, go_back ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("Back", back.x + 115, back.y + 35, 40, BLACK);
 
-                        DrawRectangleRec(save_data, _data_save_chart ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("Save", save_data.x + 120, save_data.y + 35, 40, DARKBLUE);
+                        DrawRectangleRounded(save_data, 0.6f, 24, _data_save_chart ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("Save", save_data.x + 115, save_data.y + 35, 40, BLACK);
 
-                        DrawRectangleRec(save, _save ? SKYBLUE : LIGHTGRAY);
-                        DrawPText("Display", save.x + 120, save.y + 35, 40, DARKBLUE);
+                        DrawRectangleRounded(save, 0.6f, 24, _save ? SKYBLUE : LIGHTGRAY);
+                        DrawPText("Display", save.x + 80, save.y + 35, 40, BLACK);
                 }
                 EndDrawing();
         }
